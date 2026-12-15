@@ -571,9 +571,8 @@ static int simagic_probe(struct hid_device *hdev, const struct hid_device_id *id
 		 * hence any userspace open()) with a NULL hdev->driver deref.
 		 * Keep the interface claimed with FF simply unavailable.
 		 */
-		hid_hw_stop(hdev);
 		hid_warn(hdev, "No force feedback\n");
-		goto err;
+		return 0;
 	}
 	return 0;
 err:
@@ -589,6 +588,10 @@ static int simagic_input_configured(struct hid_device *hdev,
 				struct hid_input *hidinput) 
 {
 	struct input_dev *input = hidinput->input;
+
+	if (!input->absinfo || !test_bit(ABS_X, input->absbit))
+		return 0;
+
 	input_set_abs_params(input, ABS_X, 
 		input->absinfo[ABS_X].minimum, input->absinfo[ABS_X].maximum, 0, 0);
 	return 0;
